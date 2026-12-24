@@ -10,6 +10,19 @@ A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for V, maint
 Forked from [nedpals/tree-sitter-v](https://github.com/nedpals/tree-sitter-v) and detached from its fork network. Upstream changes are
 merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
+## Known limitations
+
+About 4% of the `.v` files under V's `vlib` still give a parse error, mostly from the following.
+
+- Lists of types as a comptime operand, `$if T in [u8, int]`: they read as arrays, and a type is not an expression.
+- A generic function or a generic type used as a value without a call, `f := compare[int]`: it reads as indexing.
+- Fixed array literals with the elements after the type, `[4]int[1, 2, 3, 4]`.
+- Sum type variants that carry a payload, `Value(T) | Empty`, and `comptime fn`: both are newer than this grammar.
+- `++` and `--` inside a larger expression, `return count++`.
+- Keywords used as names, such as a C function called `match` or a field called `lock`, apart from the few listed in
+  `grammar.js`.
+- `.js.v` declarations with dotted names, `fn JS.Promise.resolve()`.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which

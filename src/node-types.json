@@ -72,11 +72,19 @@
         "named": true
       },
       {
+        "type": "lambda_expression",
+        "named": true
+      },
+      {
         "type": "map",
         "named": true
       },
       {
         "type": "none",
+        "named": true
+      },
+      {
+        "type": "option_expression",
         "named": true
       },
       {
@@ -197,6 +205,10 @@
     "type": "_simple_type",
     "named": true,
     "subtypes": [
+      {
+        "type": "anonymous_struct_type",
+        "named": true
+      },
       {
         "type": "array_type",
         "named": true
@@ -322,6 +334,21 @@
     ]
   },
   {
+    "type": "anonymous_struct_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "struct_field_declaration_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "argument_list",
     "named": true,
     "fields": {},
@@ -402,6 +429,10 @@
         {
           "type": "_simple_type",
           "named": true
+        },
+        {
+          "type": "option_type",
+          "named": true
         }
       ]
     }
@@ -464,6 +495,10 @@
           },
           {
             "type": "&^=",
+            "named": false
+          },
+          {
+            "type": "**=",
             "named": false
           },
           {
@@ -573,7 +608,19 @@
             "named": true
           },
           {
+            "type": "false",
+            "named": true
+          },
+          {
+            "type": "float_literal",
+            "named": true
+          },
+          {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "int_literal",
             "named": true
           },
           {
@@ -583,20 +630,36 @@
           {
             "type": "raw_string_literal",
             "named": true
+          },
+          {
+            "type": "true",
+            "named": true
+          },
+          {
+            "type": "type_identifier",
+            "named": true
           }
         ]
       }
     },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "argument_list",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true
         },
         {
           "type": "interpreted_string_literal",
+          "named": true
+        },
+        {
+          "type": "type_identifier",
           "named": true
         }
       ]
@@ -646,6 +709,10 @@
           },
           {
             "type": "*",
+            "named": false
+          },
+          {
+            "type": "**",
             "named": false
           },
           {
@@ -716,6 +783,10 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "range",
             "named": true
           }
         ]
@@ -899,6 +970,10 @@
             "named": true
           },
           {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "comptime_identifier",
             "named": true
           },
@@ -908,6 +983,14 @@
           },
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "index_expression",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
             "named": true
           },
           {
@@ -1443,6 +1526,10 @@
           {
             "type": "_simple_type",
             "named": true
+          },
+          {
+            "type": "option_type",
+            "named": true
           }
         ]
       },
@@ -1451,11 +1538,23 @@
         "required": true,
         "types": [
           {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
           {
             "type": "int_literal",
+            "named": true
+          },
+          {
+            "type": "selector_expression",
             "named": true
           }
         ]
@@ -1524,6 +1623,16 @@
           },
           {
             "type": "result_type",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
             "named": true
           }
         ]
@@ -1608,6 +1717,10 @@
       "types": [
         {
           "type": "int_literal",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
           "named": true
         }
       ]
@@ -1943,7 +2056,18 @@
   {
     "type": "hash_statement",
     "named": true,
-    "fields": {}
+    "fields": {
+      "attributes": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attribute_list",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "identifier",
@@ -2027,6 +2151,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "generic_type",
+          "named": true
+        },
         {
           "type": "qualified_type",
           "named": true
@@ -2368,11 +2496,19 @@
             "named": true
           },
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "none",
             "named": true
           },
           {
             "type": "option_type",
+            "named": true
+          },
+          {
+            "type": "result_type",
             "named": true
           }
         ]
@@ -2400,6 +2536,10 @@
             "named": true
           },
           {
+            "type": "identifier",
+            "named": true
+          },
+          {
             "type": "index_expression",
             "named": true
           },
@@ -2416,7 +2556,15 @@
             "named": true
           },
           {
+            "type": "rune_literal",
+            "named": true
+          },
+          {
             "type": "selector_expression",
+            "named": true
+          },
+          {
+            "type": "type_cast_expression",
             "named": true
           },
           {
@@ -2462,6 +2610,36 @@
       "types": [
         {
           "type": "_statement",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "lambda_expression",
+    "named": true,
+    "fields": {
+      "body": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "mutable_identifier",
           "named": true
         }
       ]
@@ -2644,6 +2822,10 @@
         {
           "type": "option_type",
           "named": true
+        },
+        {
+          "type": "result_type",
+          "named": true
         }
       ]
     }
@@ -2673,6 +2855,36 @@
       "types": [
         {
           "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "option_expression",
+    "named": true,
+    "fields": {
+      "operand": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "option_propagator",
           "named": true
         }
       ]
@@ -2780,6 +2992,10 @@
       "types": [
         {
           "type": "parameter_declaration",
+          "named": true
+        },
+        {
+          "type": "variadic_type",
           "named": true
         }
       ]
@@ -2930,7 +3146,15 @@
       "required": true,
       "types": [
         {
+          "type": "assignment_statement",
+          "named": true
+        },
+        {
           "type": "block",
+          "named": true
+        },
+        {
+          "type": "send_statement",
           "named": true
         },
         {
@@ -3253,6 +3477,10 @@
         "required": true,
         "types": [
           {
+            "type": "comptime_identifier",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
@@ -3299,6 +3527,10 @@
       "types": [
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "selector_expression",
           "named": true
         }
       ]
@@ -3610,8 +3842,12 @@
       },
       "type": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
+          {
+            "type": "anonymous_struct_type",
+            "named": true
+          },
           {
             "type": "array_type",
             "named": true
@@ -3638,6 +3874,10 @@
           },
           {
             "type": "map_type",
+            "named": true
+          },
+          {
+            "type": "option_type",
             "named": true
           },
           {
@@ -3670,6 +3910,10 @@
       "types": [
         {
           "type": "_simple_type",
+          "named": true
+        },
+        {
+          "type": "option_type",
           "named": true
         }
       ]
@@ -3838,7 +4082,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "_simple_type",
@@ -3953,6 +4197,14 @@
   },
   {
     "type": "*",
+    "named": false
+  },
+  {
+    "type": "**",
+    "named": false
+  },
+  {
+    "type": "**=",
     "named": false
   },
   {
@@ -4100,6 +4352,14 @@
     "named": false
   },
   {
+    "type": "[]",
+    "named": false
+  },
+  {
+    "type": "[]=",
+    "named": false
+  },
+  {
     "type": "]",
     "named": false
   },
@@ -4113,6 +4373,10 @@
   },
   {
     "type": "__global",
+    "named": false
+  },
+  {
+    "type": "any",
     "named": false
   },
   {
@@ -4462,6 +4726,10 @@
   },
   {
     "type": "voidptr",
+    "named": false
+  },
+  {
+    "type": "volatile",
     "named": false
   },
   {

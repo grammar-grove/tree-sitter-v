@@ -10,6 +10,7 @@ enum TokenType {
     UNBRACED_INTERPOLATION_OPENING,
     INTERPOLATION_DOT,
     COMMENT,
+    ATTRIBUTE_BRACKET,
     ERROR_SENTINEL,
 };
 
@@ -124,6 +125,88 @@ static bool scan_comment(TSLexer *lexer) {
     return true;
 }
 
+// Longest attribute looked through; a longer bracket is read as an array.
+enum { ATTRIBUTE_LIMIT = 1024 };
+
+// Moves past the `]` that closes a `[` already read. `*length` bounds the whole run of brackets.
+static bool skip_bracket(TSLexer *lexer, unsigned *length) {
+    unsigned depth = 1;
+    int32_t quote = 0;
+    for (; depth > 0; (*length)++) {
+        if (*length >= ATTRIBUTE_LIMIT || lexer->eof(lexer)) {
+            return false;
+        }
+        int32_t c = lexer->lookahead;
+        advance(lexer);
+        if (quote != 0) {
+            if (c == '\\' && !lexer->eof(lexer)) {
+                advance(lexer);
+            } else if (c == quote) {
+                quote = 0;
+            }
+        } else if (c == '\'' || c == '"') {
+            quote = c;
+        } else if (c == '[') {
+            depth++;
+        } else if (c == ']') {
+            depth--;
+        }
+    }
+    return true;
+}
+
+// A bare `[` opens an attribute when the next line holds a declaration, a `#` line or another attribute.
+static bool scan_attribute_bracket(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    unsigned length = 0;
+    if (!skip_bracket(lexer, &length)) {
+        return false;
+    }
+    // Attributes may share a line: `[manualfree][inline]`.
+    while (lexer->lookahead == '[') {
+        advance(lexer);
+        if (!skip_bracket(lexer, &length)) {
+            return false;
+        }
+    }
+    // The declaration starts a new line, which tells this from `a[i][0]`.
+    bool newline = false;
+    for (;;) {
+        while (iswspace((wint_t)lexer->lookahead)) {
+            newline = newline || lexer->lookahead == '\n';
+            advance(lexer);
+        }
+        if (lexer->lookahead != '/') {
+            break;
+        }
+        if (!scan_comment(lexer)) {
+            return false;
+        }
+    }
+    if (!newline) {
+        return false;
+    }
+    lexer->result_symbol = ATTRIBUTE_BRACKET;
+    if (lexer->lookahead == '#' || lexer->lookahead == '@' || lexer->lookahead == '[') {
+        return true;
+    }
+
+    char word[10] = {0};
+    for (unsigned i = 0; is_word(lexer->lookahead) && i < sizeof(word) - 1; i++) {
+        word[i] = lexer->lookahead < 128 ? (char)lexer->lookahead : '?';
+        advance(lexer);
+    }
+    static const char *const declarations[] = {"fn",   "pub",       "struct", "union",    "enum",
+                                               "type", "interface", "const",  "__global", "module"};
+    for (unsigned i = 0; i < sizeof(declarations) / sizeof(declarations[0]); i++) {
+        if (strcmp(word, declarations[i]) == 0) {
+            return !is_word(lexer->lookahead);
+        }
+    }
+    return false;
+}
+
 bool tree_sitter_v_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
 
@@ -154,6 +237,10 @@ bool tree_sitter_v_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         lexer->mark_end(lexer);
         lexer->result_symbol = AUTOMATIC_SEPARATOR;
         return starts_statement(lexer);
+    }
+
+    if (valid_symbols[ATTRIBUTE_BRACKET] && !valid_symbols[ERROR_SENTINEL] && lexer->lookahead == '[') {
+        return scan_attribute_bracket(lexer);
     }
 
     if (valid_symbols[COMMENT] && lexer->lookahead == '/') {

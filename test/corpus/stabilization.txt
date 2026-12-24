@@ -1,0 +1,416 @@
+==================================
+Propagation on a plain operand
+==================================
+
+fn f() {
+	total := sum(count or { 0 })
+	assert found? == 1
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (identifier)
+            (argument_list
+              (option_expression
+                (identifier)
+                (option_propagator
+                  (or_block
+                    (block
+                      (int_literal)))))))))
+      (assert_statement
+        (binary_expression
+          (option_expression
+            (identifier)
+            (option_propagator))
+          (int_literal))))))
+
+==============================
+Static method with type list
+==============================
+
+fn f() {
+	q := Queue.new[Crate]()
+	handlers[0]()
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (type_selector_expression
+              (type_identifier)
+              (identifier))
+            (type_parameters
+              (type_identifier))
+            (argument_list))))
+      (call_expression
+        (index_expression
+          (identifier)
+          (int_literal))
+        (argument_list)))))
+
+===========================
+Chained indexing
+===========================
+
+fn f() {
+	grid[i][0] = 1
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (assignment_statement
+        (expression_list
+          (index_expression
+            (index_expression
+              (identifier)
+              (identifier))
+            (int_literal)))
+        (expression_list
+          (int_literal))))))
+
+=========================================
+Bare attributes before declarations
+=========================================
+
+[inline]
+pub fn g() {}
+
+[heap]
+struct Crate {
+	util.Shelf[Fruit]
+	Data4 [8]u8
+	inner shared struct {
+		count int
+	}
+}
+
+---
+
+(source_file
+  (function_declaration
+    (attribute_list
+      (attribute_declaration
+        (attribute_spec
+          (identifier))))
+    (identifier)
+    (parameter_list)
+    (block))
+  (struct_declaration
+    (attribute_list
+      (attribute_declaration
+        (attribute_spec
+          (identifier))))
+    (type_identifier)
+    (struct_field_declaration_list
+      (struct_field_declaration
+        (generic_type
+          (qualified_type
+            (module_identifier)
+            (type_identifier))
+          (type_parameters
+            (type_identifier))))
+      (struct_field_declaration
+        (field_identifier)
+        (fixed_array_type
+          (int_literal)
+          (builtin_type)))
+      (struct_field_declaration
+        (field_identifier)
+        (shared_type
+          (anonymous_struct_type
+            (struct_field_declaration_list
+              (struct_field_declaration
+                (field_identifier)
+                (builtin_type)))))))))
+
+===========================
+Keywords used as names
+===========================
+
+fn f() {
+	open(shared)
+	mut volatile ticks := 0
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)))
+      (short_var_declaration
+        (expression_list
+          (mutable_expression
+            (identifier)))
+        (expression_list
+          (int_literal))))))
+
+======================
+Short lambdas
+======================
+
+fn f() {
+	names := crates.map(|c| c.name)
+	wait(|| 4)
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (selector_expression
+              (identifier)
+              (identifier))
+            (argument_list
+              (lambda_expression
+                (identifier)
+                (selector_expression
+                  (identifier)
+                  (identifier)))))))
+      (call_expression
+        (identifier)
+        (argument_list
+          (lambda_expression
+            (int_literal)))))))
+
+========================
+Generic closures
+========================
+
+fn f() {
+	a := fn [limit] [T](x T) bool {
+		return true
+	}
+	b := fn [T](x T) {}
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (fn_literal
+            (exposed_variables_list
+              (expression_list
+                (identifier)))
+            (type_parameters
+              (type_placeholder))
+            (parameter_list
+              (parameter_declaration
+                (identifier)
+                (type_placeholder)))
+            (builtin_type)
+            (block
+              (return_statement
+                (expression_list
+                  (true)))))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (fn_literal
+            (type_parameters
+              (type_placeholder))
+            (parameter_list
+              (parameter_declaration
+                (identifier)
+                (type_placeholder)))
+            (block)))))))
+
+=================================
+Optional and anonymous literals
+=================================
+
+fn f() {
+	a := ?Crate{}
+	s := struct {
+		weight: 2
+	}
+	v := x as ?Crate
+	z := $zero(T)
+	p := 2 ** 3
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (type_initializer
+            (option_type
+              (type_identifier))
+            (literal_value))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (type_initializer
+            (literal_value
+              (keyed_element
+                (field_identifier)
+                (int_literal))))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (as_type_cast_expression
+            (identifier)
+            (option_type
+              (type_identifier)))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (special_call_expression
+            (comptime_identifier
+              (identifier))
+            (special_argument_list
+              (type_placeholder)))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (binary_expression
+            (int_literal)
+            (int_literal)))))))
+
+=====================
+Ranges and labels
+=====================
+
+fn f() {
+	if i in 0 .. 8 {
+		goto L1
+	}
+	L1:
+	for {}
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (if_expression
+        (binary_expression
+          (identifier)
+          (range
+            (int_literal)
+            (int_literal)))
+        (block
+          (goto_statement
+            (label_name))))
+      (labeled_statement
+        (label_name)
+        (for_statement
+          (block))))))
+
+====================================
+Sum types and result tuples
+====================================
+
+type Slot = ?int | ?string
+
+type Handle = thread int
+
+fn pair() (int, !string) {}
+
+fn (b Box) [] (i int) u8 {}
+
+fn C.log(msg &u8, ...)
+
+---
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (type_list
+      (option_type
+        (builtin_type))
+      (option_type
+        (builtin_type))))
+  (type_declaration
+    (type_identifier)
+    (type_list
+      (thread_type
+        (builtin_type))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (multi_return_type
+      (builtin_type)
+      (result_type
+        (builtin_type)))
+    (block))
+  (function_declaration
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_identifier)))
+    (overloadable_operator)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (builtin_type)))
+    (builtin_type)
+    (block))
+  (function_declaration
+    (binded_identifier
+      (identifier))
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (pointer_type
+          (builtin_type)))
+      (variadic_type))))
