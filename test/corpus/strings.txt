@@ -1,0 +1,144 @@
+===
+Interpolation of variables named c and r before the closing quote
+===
+
+a := '$c'
+b := '$r'
+d := "$c"
+e := c'$r'
+
+---
+
+(source_file
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (identifier)))))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (identifier)))))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (identifier)))))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (c_string_literal
+        (string_interpolation
+          (identifier))))))
+
+===
+Dollar signs that start no interpolation
+===
+
+a := 'cost: $'
+b := '$$c'
+c := '$(x)'
+d := r'$c\n'
+
+---
+
+(source_file
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal)))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (identifier)))))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal)))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (raw_string_literal))))
+
+===
+Unbraced field interpolation
+===
+
+a := 'x $user.name. y'
+
+---
+
+(source_file
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (selector_expression
+            (identifier)
+            (identifier)))))))
+
+===
+Quotes inside a braced interpolation
+===
+
+a := '${m['k']}'
+b := '${x:08x} ${y:.2f}'
+
+---
+
+(source_file
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (index_expression
+            (identifier)
+            (interpreted_string_literal))))))
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal
+        (string_interpolation
+          (identifier)
+          (format_specifier
+            (int_literal)))
+        (string_interpolation
+          (identifier)
+          (format_specifier
+            (int_literal)))))))
+
+===
+Nested block comments
+===
+
+/* a /* b */ c */
+x := '// not a comment'
+
+---
+
+(source_file
+  (comment)
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (interpreted_string_literal))))

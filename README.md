@@ -1,43 +1,39 @@
 # tree-sitter-v
-V language grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter)
 
-[![build/test](https://github.com/nedpals/tree-sitter-v/actions/workflows/ci.yml/badge.svg)](https://github.com/nedpals/tree-sitter-v/actions/workflows/ci.yml)
-![report-badge](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/nedpals/a5d2f238264b49f2c0301eaf799a0e7c/raw/report-badge-data.json)
+[![CI](https://github.com/grammar-grove/tree-sitter-v/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-v/actions/workflows/ci.yml)
 
-## Existing grammars
-This grammar is heavily derived from the following language grammars:
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for V, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-- [tree-sitter-go](https://github.com/tree-sitter/tree-sitter-go)
-- [tree-sitter-ruby](https://github.com/tree-sitter/tree-sitter-ruby/)
-- [tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c/)
+## Origin
 
-## Installation
-```
-npm install tree-sitter-v
-```
+Forked from [nedpals/tree-sitter-v](https://github.com/nedpals/tree-sitter-v) and detached from its fork network. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-## Usage [(node-tree-sitter)](https://github.com/tree-sitter/node-tree-sitter)
-```javascript
-const Parser = require('tree-sitter');
-const V = require('tree-sitter-v');
+## Use
 
-const parser = new Parser();
-parser.setLanguage(V);
-```
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-## Usage with V [v-tree-sitter (soon)]
-```v
-// TODO:
-import treesitter
-import tree_sitter_v.bindings.v
+## Develop
 
-fn main() {
-  mut parser := treesitter.new_parser()
-  parser.set_language(v.language)
-}
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-## Limitations
-1. It does not support all deprecated/outdated syntaxes to avoid any ambiguities and to enforce the one-way philosophy as much as possible.
-2. Assembly/SQL code in ASM/SQL block nodes are loosely checked and parsed immediately regardless of the content.
-3. Syntaxes specific for implementing JS and native compilation support are not and will not be implemented unless a consensus has been reached. Features from "Compiler magic" are being generalized into different nodes as much as possible.
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained.
+
+`queries/tags.scm` comes from tree-sitter-language-pack. The grammar was developed in vlang/vls while that project was
+MIT licensed; the current vlang/vls repository is unrelated GPL code and nothing is taken from it.

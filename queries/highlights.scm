@@ -66,6 +66,7 @@
  "return"
  "rlock"
  "select"
+ "spawn"
  ;"shared"
  ;"static"
  "struct"
@@ -145,3 +146,6 @@
  ".."
  "..."
 ] @operator
+(static_method_name
+  type: (type_identifier) @type
+  name: (identifier) @method)

@@ -1,0 +1,322 @@
+===
+Result types and propagation
+===
+
+fn load(path string) !Config {
+	return parse(read(path)!)
+}
+
+fn save() ! {}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (builtin_type)))
+    (result_type
+      (type_identifier))
+    (block
+      (return_statement
+        (expression_list
+          (call_expression
+            (identifier)
+            (argument_list
+              (call_expression
+                (identifier)
+                (argument_list
+                  (identifier))
+                (option_propagator))))))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (result_type)
+    (block)))
+
+===
+Attributes
+===
+
+@[inline; unsafe]
+pub fn f() {}
+
+@[has_globals]
+module main
+
+---
+
+(source_file
+  (function_declaration
+    (attribute_list
+      (attribute_declaration
+        (attribute_spec
+          (identifier))
+        (attribute_spec
+          (identifier))))
+    (identifier)
+    (parameter_list)
+    (block))
+  (module_clause
+    (attribute_list
+      (attribute_declaration
+        (attribute_spec
+          (identifier))))
+    (module_identifier)))
+
+===
+Square bracket generics
+===
+
+struct Box[T] {
+	item T
+}
+
+fn pick[T](a T) T {
+	return a
+}
+
+fn main() {
+	c := new_channel[int](1)
+	i := items[n]
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (generic_type
+      (type_identifier)
+      (type_parameters
+        (type_placeholder)))
+    (struct_field_declaration_list
+      (struct_field_declaration
+        (field_identifier)
+        (type_placeholder))))
+  (function_declaration
+    (identifier)
+    (type_parameters
+      (type_placeholder))
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_placeholder)))
+    (type_placeholder)
+    (block
+      (return_statement
+        (expression_list
+          (identifier)))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (identifier)
+            (type_parameters
+              (builtin_type))
+            (argument_list
+              (int_literal)))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (index_expression
+            (identifier)
+            (identifier)))))))
+
+===
+One letter type names and static methods
+===
+
+struct P {}
+
+fn P.new() P {
+	return P{}
+}
+
+fn main() {
+	p := Point.new()
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (type_identifier)
+    (struct_field_declaration_list))
+  (function_declaration
+    (static_method_name
+      (type_identifier)
+      (identifier))
+    (parameter_list)
+    (type_placeholder)
+    (block
+      (return_statement
+        (expression_list
+          (type_initializer
+            (type_placeholder)
+            (literal_value))))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (type_selector_expression
+              (type_identifier)
+              (identifier))
+            (argument_list)))))))
+
+===
+Comptime conditions on flags
+===
+
+$if prealloc && debug ? {
+	import os
+}
+
+---
+
+(source_file
+  (comptime_if_expression
+    (binary_expression
+      (identifier)
+      (identifier))
+    (block
+      (import_declaration
+        (import_path)))))
+
+===
+Assert with a message and spawn
+===
+
+fn main() {
+	assert a == 1, 'bad'
+	t := spawn work(1)
+	xs := [...ys, 1]
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (assert_statement
+        (binary_expression
+          (identifier)
+          (int_literal))
+        (interpreted_string_literal))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (spawn_expression
+            (call_expression
+              (identifier)
+              (argument_list
+                (int_literal))))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (array
+            (spread_operator
+              (identifier))
+            (int_literal)))))))
+
+===
+Or blocks after a field
+===
+
+x := a.b or { 0 }
+
+---
+
+(source_file
+  (short_var_declaration
+    (expression_list
+      (identifier))
+    (expression_list
+      (selector_expression
+        (identifier)
+        (identifier)
+        (option_propagator
+          (or_block
+            (block
+              (int_literal))))))))
+
+===
+Enum backing type and struct implements
+===
+
+enum Kind as u8 {
+	a
+}
+
+struct S implements Drop {}
+
+---
+
+(source_file
+  (enum_declaration
+    (type_identifier)
+    (builtin_type)
+    (enum_member_declaration_list
+      (enum_member
+        (identifier))))
+  (struct_declaration
+    (type_identifier)
+    (implements_clause
+      (type_identifier))
+    (struct_field_declaration_list)))
+
+===
+Statements continued on the next line
+===
+
+fn main() {
+	x := a
+		.filter(it)
+		&& b
+	*p = 1
+	&q
+}
+
+---
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (binary_expression
+            (call_expression
+              (selector_expression
+                (identifier)
+                (identifier))
+              (argument_list
+                (identifier)))
+            (identifier))))
+      (assignment_statement
+        (expression_list
+          (unary_expression
+            (identifier)))
+        (expression_list
+          (int_literal)))
+      (unary_expression
+        (identifier)))))

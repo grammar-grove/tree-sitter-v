@@ -1,0 +1,28 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "v",
+      "camelcase": "V",
+      "scope": "source.v",
+      "path": ".",
+      "file-types": ["v", "vsh"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^v$"
+    }
+  ],
+  "metadata": {
+    "version": "2.0.0",
+    "license": "MIT",
+    "description": "V grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Ned Palacios"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-v"
+    }
+  }
+}
