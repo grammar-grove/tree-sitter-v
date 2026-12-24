@@ -11,6 +11,8 @@ enum TokenType {
     INTERPOLATION_DOT,
     COMMENT,
     ATTRIBUTE_BRACKET,
+    CONTINUED_AND,
+    CONTINUED_OR,
     ERROR_SENTINEL,
 };
 
@@ -47,8 +49,33 @@ static bool starts_with_continuation_word(TSLexer *lexer) {
     if (is_word(lexer->lookahead)) {
         return false;
     }
+    // `is: 4` is a key of a map.
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+        advance(lexer);
+    }
+    if (lexer->lookahead == ':') {
+        return false;
+    }
     return strcmp(word, "else") == 0 || strcmp(word, "or") == 0 || strcmp(word, "in") == 0 ||
            strcmp(word, "is") == 0 || strcmp(word, "as") == 0;
+}
+
+// Whether `name:` follows a `.`: an enum key of a map, not a method of the previous line.
+static bool starts_enum_key(TSLexer *lexer) {
+    if (!is_name_start(lexer->lookahead)) {
+        return false;
+    }
+    while (is_word(lexer->lookahead)) {
+        advance(lexer);
+    }
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+        advance(lexer);
+    }
+    if (lexer->lookahead != ':') {
+        return false;
+    }
+    advance(lexer);
+    return lexer->lookahead != '=';
 }
 
 // Whether a new line starting here begins a new statement. The token end is
@@ -61,7 +88,7 @@ static bool starts_statement(TSLexer *lexer) {
     switch (first) {
     case '.':
         advance(lexer);
-        return lexer->lookahead == '.';
+        return lexer->lookahead == '.' || starts_enum_key(lexer);
     case '&':
         advance(lexer);
         return lexer->lookahead != '&';
@@ -83,6 +110,16 @@ static bool starts_statement(TSLexer *lexer) {
             return false;
         }
         return !starts_with_continuation_word(lexer);
+    case '(':
+        // `name` with the arguments of a struct parameter on the next lines: `(\n field: value`.
+        advance(lexer);
+        if (lexer->lookahead != '\n' && lexer->lookahead != '\r') {
+            return true;
+        }
+        while (iswspace((wint_t)lexer->lookahead)) {
+            advance(lexer);
+        }
+        return !starts_enum_key(lexer);
     case '|':
     case '=':
     case '>':
@@ -227,25 +264,51 @@ bool tree_sitter_v_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return is_name_start(lexer->lookahead);
     }
 
+    // Where a separator precedes `[` it stays on the previous line, so that the next scan still sees the
+    // line break that an attribute needs.
+    lexer->mark_end(lexer);
     bool newline = false;
     while (iswspace((wint_t)lexer->lookahead)) {
         newline = newline || lexer->lookahead == '\n';
         lexer->advance(lexer, true);
     }
 
-    if (newline && valid_symbols[AUTOMATIC_SEPARATOR]) {
+    if (newline && !valid_symbols[ERROR_SENTINEL] &&
+        ((lexer->lookahead == '&' && valid_symbols[CONTINUED_AND]) ||
+         (lexer->lookahead == '|' && valid_symbols[CONTINUED_OR]))) {
+        int32_t first = lexer->lookahead;
         lexer->mark_end(lexer);
+        advance(lexer);
+        if (lexer->lookahead != first) {
+            // `&q` starts a statement.
+            lexer->result_symbol = AUTOMATIC_SEPARATOR;
+            return first == '&' && valid_symbols[AUTOMATIC_SEPARATOR];
+        }
+        advance(lexer);
+        lexer->mark_end(lexer);
+        lexer->result_symbol = first == '&' ? CONTINUED_AND : CONTINUED_OR;
+        return true;
+    }
+
+    if (newline && valid_symbols[AUTOMATIC_SEPARATOR]) {
+        if (!(valid_symbols[ATTRIBUTE_BRACKET] && lexer->lookahead == '[')) {
+            lexer->mark_end(lexer);
+        }
         lexer->result_symbol = AUTOMATIC_SEPARATOR;
         return starts_statement(lexer);
     }
 
-    if (valid_symbols[ATTRIBUTE_BRACKET] && !valid_symbols[ERROR_SENTINEL] && lexer->lookahead == '[') {
+    // A `[` that follows other code on its line indexes it or lists type arguments.
+    if (valid_symbols[ATTRIBUTE_BRACKET] && !valid_symbols[ERROR_SENTINEL] && lexer->lookahead == '[' &&
+        (newline || lexer->get_column(lexer) == 0)) {
         return scan_attribute_bracket(lexer);
     }
 
     if (valid_symbols[COMMENT] && lexer->lookahead == '/') {
         lexer->result_symbol = COMMENT;
-        return scan_comment(lexer);
+        bool found = scan_comment(lexer);
+        lexer->mark_end(lexer);
+        return found;
     }
 
     return false;

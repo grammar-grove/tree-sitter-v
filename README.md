@@ -12,16 +12,11 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 
 ## Known limitations
 
-About 4% of the `.v` files under V's `vlib` still give a parse error, mostly from the following.
-
-- Lists of types as a comptime operand, `$if T in [u8, int]`: they read as arrays, and a type is not an expression.
-- A generic function or a generic type used as a value without a call, `f := compare[int]`: it reads as indexing.
-- Fixed array literals with the elements after the type, `[4]int[1, 2, 3, 4]`.
-- Sum type variants that carry a payload, `Value(T) | Empty`, and `comptime fn`: both are newer than this grammar.
-- `++` and `--` inside a larger expression, `return count++`.
-- Keywords used as names, such as a C function called `match` or a field called `lock`, apart from the few listed in
-  `grammar.js`.
-- `.js.v` declarations with dotted names, `fn JS.Promise.resolve()`.
+- A generic function or type used as a value without a call, `f := compare[int]`, is read as indexing: telling the two
+  apart needs type information.
+- A type name starting in lower case or with `_`, as C and JavaScript code generators write them, is accepted as the
+  type of a parameter, result or field and in array, map and sum types, not in a literal such as `_zbr_ty_Point{}`
+  nested under a field of the same name. V itself requires a capital letter in hand-written code.
 
 ## Use
 

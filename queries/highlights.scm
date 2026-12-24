@@ -30,6 +30,7 @@
 
 (int_literal) @number
 (interpreted_string_literal) @string
+(raw_string_literal) @string
 (rune_literal) @string
 (escape_sequence) @string.escape
 
@@ -51,6 +52,10 @@
  "goto"
  "if"
  "$if"
+ "$match"
+ "$comptime"
+ "comptime"
+ "typeof"
  "import"
  "in"
  "!in"

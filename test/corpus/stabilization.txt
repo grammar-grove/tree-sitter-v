@@ -414,3 +414,580 @@ fn C.log(msg &u8, ...)
         (pointer_type
           (builtin_type)))
       (variadic_type))))
+
+================================================================================
+Types listed as values
+================================================================================
+
+fn f() {
+	$if T in [u8, int, $int] {
+	}
+	ok := x in [Foo, Bar]
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (comptime_if_expression
+        (binary_expression
+          (type_placeholder)
+          (array
+            (builtin_type)
+            (builtin_type)
+            (comptime_identifier
+              (builtin_type))))
+        (block))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (binary_expression
+            (identifier)
+            (array
+              (type_identifier)
+              (type_identifier))))))))
+
+================================================================================
+Fixed array literals and packed arrays
+================================================================================
+
+fn f() {
+	a := [4]int[1, 2, 3, 4]
+}
+
+struct Row {
+	cols [8]u7{packed: true}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (fixed_array_literal
+            (fixed_array_type
+              (int_literal)
+              (builtin_type))
+            (int_literal)
+            (int_literal)
+            (int_literal)
+            (int_literal))))))
+  (struct_declaration
+    (type_identifier)
+    (struct_field_declaration_list
+      (struct_field_declaration
+        (field_identifier)
+        (type_initializer
+          (fixed_array_type
+            (int_literal)
+            (type_identifier))
+          (literal_value
+            (keyed_element
+              (field_identifier)
+              (true))))))))
+
+================================================================================
+Sum variants with payloads and their match cases
+================================================================================
+
+type Shape = Circle(int) | Empty
+
+fn area(s Shape) {
+	match s {
+		Shape.Circle(r) { r }
+		else {}
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (type_declaration
+    (type_identifier)
+    (type_list
+      (variant_declaration
+        (type_identifier)
+        (builtin_type))
+      (type_identifier)))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (type_identifier)))
+    (block
+      (match_expression
+        (identifier)
+        (expression_case
+          (case_list
+            (call_expression
+              (selector_expression
+                (type_identifier)
+                (type_identifier))
+              (argument_list
+                (identifier))))
+          (block
+            (identifier)))
+        (default_case
+          (block))))))
+
+================================================================================
+Compile-time functions and blocks
+================================================================================
+
+comptime fn word(wide bool) type {
+	return u64
+}
+
+fn f() {
+	$match T {
+		int, u8 {}
+		$else {}
+	}
+	x := $comptime {
+		1
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (builtin_type)))
+    (builtin_type)
+    (block
+      (return_statement
+        (builtin_type))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (comptime_match_expression
+        (type_placeholder)
+        (expression_case
+          (case_list
+            (builtin_type)
+            (builtin_type))
+          (block))
+        (default_case
+          (block)))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (comptime_block_expression
+            (block
+              (int_literal))))))))
+
+================================================================================
+Postfix operators inside expressions
+================================================================================
+
+fn f() {
+	*dst++ = ch
+	return count++
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (assignment_statement
+        (expression_list
+          (unary_expression
+            (inc_statement
+              (identifier))))
+        (expression_list
+          (identifier)))
+      (return_statement
+        (expression_list
+          (inc_statement
+            (identifier)))))))
+
+================================================================================
+Keywords used as keys and names
+================================================================================
+
+fn f() {
+	x := {
+		lock: 1
+		as: 2
+		mut: 3
+		none: 4
+	}
+	any := match()
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (map
+            (keyed_element
+              (field_identifier)
+              (int_literal))
+            (keyed_element
+              (field_identifier)
+              (int_literal))
+            (keyed_element
+              (field_identifier)
+              (int_literal))
+            (keyed_element
+              (field_identifier)
+              (int_literal)))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (identifier)
+            (argument_list)))))))
+
+================================================================================
+A type argument at the end of a line before a declaration
+================================================================================
+
+const second = items[1]
+const first = original[int]
+fn f() {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (const_spec
+      (identifier)
+      (index_expression
+        (identifier)
+        (int_literal))))
+  (const_declaration
+    (const_spec
+      (identifier)
+      (index_expression
+        (identifier)
+        (builtin_type))))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block)))
+
+================================================================================
+Block suffixes of sql and unsafe
+================================================================================
+
+fn f() {
+	sql db {
+		create table User
+	}!
+	ret := unsafe { m['f']() }?
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (sql_expression
+        (identifier)
+        (option_propagator))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (unsafe_expression
+            (block
+              (call_expression
+                (index_expression
+                  (identifier)
+                  (interpreted_string_literal))
+                (argument_list)))
+            (option_propagator)))))))
+
+================================================================================
+Operators that start a line in a field default
+================================================================================
+
+struct Flags {
+	both bool = true
+		&& false
+	in   int
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (type_identifier)
+    (struct_field_declaration_list
+      (struct_field_declaration
+        (field_identifier)
+        (builtin_type)
+        (binary_expression
+          (true)
+          (false)))
+      (struct_field_declaration
+        (field_identifier)
+        (builtin_type)))))
+
+================================================================================
+Values on their own lines
+================================================================================
+
+fn f() {
+	x := Flags{
+		both: a
+			&& (b || c)
+		modes: {
+			.red:   'r'
+			.green: 'g'
+		}
+	}
+	g(a,
+		b,
+	)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (type_initializer
+            (type_identifier)
+            (literal_value
+              (keyed_element
+                (field_identifier)
+                (binary_expression
+                  (identifier)
+                  (parenthesized_expression
+                    (binary_expression
+                      (identifier)
+                      (identifier)))))
+              (keyed_element
+                (field_identifier)
+                (map
+                  (keyed_element
+                    (type_selector_expression
+                      (identifier))
+                    (interpreted_string_literal))
+                  (keyed_element
+                    (type_selector_expression
+                      (identifier))
+                    (interpreted_string_literal))))))))
+      (call_expression
+        (identifier)
+        (argument_list
+          (identifier)
+          (identifier))))))
+
+================================================================================
+Spread and conditional maps
+================================================================================
+
+fn f() {
+	a := {
+		...base
+	}
+	where := {
+		if name != '' {
+			name == name
+		}
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (map
+            (spread_operator
+              (identifier)))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (map
+            (if_expression
+              (binary_expression
+                (identifier)
+                (interpreted_string_literal))
+              (block
+                (binary_expression
+                  (identifier)
+                  (identifier))))))))))
+
+================================================================================
+Raw strings holding comment markers
+================================================================================
+
+const url = r'//host/a/*b'
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (const_declaration
+    (const_spec
+      (identifier)
+      (raw_string_literal))))
+
+================================================================================
+Multiple assignment in a C style loop
+================================================================================
+
+fn f() {
+	for i, j := 0, 9; i < j; i++, j-- {
+	}
+	lock a; rlock b {
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (for_statement
+        (cstyle_for_clause
+          (short_var_declaration
+            (expression_list
+              (identifier)
+              (identifier))
+            (expression_list
+              (int_literal)
+              (int_literal)))
+          (binary_expression
+            (identifier)
+            (identifier))
+          (expression_list
+            (inc_statement
+              (identifier))
+            (dec_statement
+              (identifier))))
+        (block))
+      (lock_expression
+        (expression_list
+          (identifier))
+        (expression_list
+          (identifier))
+        (block)))))
+
+================================================================================
+Grouped and C parameters
+================================================================================
+
+fn C.get(&u8, size int, u32) int
+
+fn move(dx, dy int) !void {}
+
+fn JS.Math.pow(x f64,
+	y f64) f64
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (binded_identifier
+      (identifier))
+    (parameter_list
+      (type_parameter_declaration
+        (pointer_type
+          (builtin_type)))
+      (parameter_declaration
+        (identifier)
+        (builtin_type))
+      (type_parameter_declaration
+        (builtin_type)))
+    (builtin_type))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (identifier)
+        (builtin_type)))
+    (result_type
+      (builtin_type))
+    (block))
+  (function_declaration
+    (binded_identifier
+      (identifier)
+      (identifier))
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (builtin_type))
+      (parameter_declaration
+        (identifier)
+        (builtin_type)))
+    (builtin_type)))
+
+================================================================================
+Generic constraints and adjacent attributes
+================================================================================
+
+[manualfree][inline]
+pub fn sum[T Number](values []T) T {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (attribute_list
+      (attribute_declaration
+        (attribute_spec
+          (identifier)))
+      (attribute_declaration
+        (attribute_spec
+          (identifier))))
+    (identifier)
+    (type_parameters
+      (type_placeholder)
+      (type_identifier))
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (array_type
+          (type_placeholder))))
+    (type_placeholder)
+    (block)))
