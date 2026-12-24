@@ -14,9 +14,10 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 
 - A generic function or type used as a value without a call, `f := compare[int]`, is read as indexing: telling the two
   apart needs type information.
-- A type name starting in lower case or with `_`, as C and JavaScript code generators write them, is accepted as the
-  type of a parameter, result or field and in array, map and sum types, not in a literal such as `_zbr_ty_Point{}`
-  nested under a field of the same name. V itself requires a capital letter in hand-written code.
+- A type name starting in lower case or with `_`, as C and JavaScript code generators write them, is not accepted as
+  an embedded struct or a generic argument. It is read as an ordinary name wherever that is also valid: the literal in
+  `x := _zbr_ty_Point{}` as a name and a block, as `if ready {` has to be, and the result of `type Fn = fn () _s` as a
+  statement of its own. V itself requires a capital letter in hand-written code.
 
 ## Use
 

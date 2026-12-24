@@ -991,3 +991,108 @@ pub fn sum[T Number](values []T) T {}
           (type_placeholder))))
     (type_placeholder)
     (block)))
+
+================================================================================
+lower-case type names of generated code
+================================================================================
+fn (p &_s) f(a ?_s, b !_s, c chan _s) ?_s {
+	d := a as _s
+}
+
+interface Shape {
+	m() _s
+}
+
+type Fn = fn (_s)
+
+__global g _s
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (pointer_type
+          (type_identifier))))
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (option_type
+          (type_identifier)))
+      (parameter_declaration
+        (identifier)
+        (result_type
+          (type_identifier)))
+      (parameter_declaration
+        (identifier)
+        (channel_type
+          (type_identifier))))
+    (option_type
+      (type_identifier))
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (as_type_cast_expression
+            (identifier)
+            (type_identifier))))))
+  (interface_declaration
+    (type_identifier)
+    (interface_spec_list
+      (interface_spec
+        (field_identifier)
+        (parameter_list)
+        (type_identifier))))
+  (type_declaration
+    (type_identifier)
+    (type_list
+      (function_type
+        (type_only_parameter_list
+          (type_parameter_declaration
+            (type_identifier))))))
+  (global_var_declaration
+    (global_var_type_initializer
+      (identifier)
+      (type_identifier))))
+
+================================================================================
+lower-case type literals where a block cannot follow
+================================================================================
+fn f() {
+	g(Foo{
+		a: _s{}
+	}, &_s{}, _s{
+		x: 1
+	})
+}
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (call_expression
+        (identifier)
+        (argument_list
+          (type_initializer
+            (type_identifier)
+            (literal_value
+              (keyed_element
+                (field_identifier)
+                (type_initializer
+                  (type_identifier)
+                  (literal_value)))))
+          (type_initializer
+            (pointer_type
+              (type_identifier))
+            (literal_value))
+          (type_initializer
+            (type_identifier)
+            (literal_value
+              (keyed_element
+                (field_identifier)
+                (int_literal)))))))))
