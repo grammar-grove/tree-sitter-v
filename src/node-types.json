@@ -316,6 +316,10 @@
         "named": true
       },
       {
+        "type": "comptime_identifier",
+        "named": true
+      },
+      {
         "type": "continue_statement",
         "named": true
       },
@@ -448,6 +452,10 @@
           "named": true
         },
         {
+          "type": "attribute_declaration",
+          "named": true
+        },
+        {
           "type": "builtin_type",
           "named": true
         },
@@ -491,9 +499,17 @@
     "named": true,
     "fields": {
       "element": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
           {
             "type": "_simple_type",
             "named": true
@@ -2154,6 +2170,10 @@
           {
             "type": "parameter_list",
             "named": true
+          },
+          {
+            "type": "type_only_parameter_list",
+            "named": true
           }
         ]
       },
@@ -3080,6 +3100,10 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "block",
             "named": true
           }
         ]
@@ -5317,6 +5341,10 @@
   },
   {
     "type": "module",
+    "named": false
+  },
+  {
+    "type": "module:",
     "named": false
   },
   {

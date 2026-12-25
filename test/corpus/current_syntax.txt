@@ -1,0 +1,375 @@
+================================================================================
+Less-than without spaces and type arguments
+================================================================================
+
+fn f() {
+	for i := 0; i<n; i++ {}
+	if a<b && c>d {}
+	x := g<int>(1)
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (for_statement
+        (cstyle_for_clause
+          (short_var_declaration
+            (expression_list
+              (identifier))
+            (expression_list
+              (int_literal)))
+          (binary_expression
+            (identifier)
+            (identifier))
+          (inc_statement
+            (identifier)))
+        (block))
+      (if_expression
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (block))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (call_expression
+            (identifier)
+            (type_parameters
+              (builtin_type))
+            (argument_list
+              (int_literal))))))))
+
+================================================================================
+Debugger statement
+================================================================================
+
+fn f() {
+	$dbg
+	$dbg;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (comptime_identifier
+        (identifier))
+      (comptime_identifier
+        (identifier)))))
+
+================================================================================
+Import alias starting with an underscore
+================================================================================
+
+import underscore as _abc
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_declaration
+    (import_path)
+    (import_alias
+      (module_identifier))))
+
+================================================================================
+Unnamed receiver and trailing commas
+================================================================================
+
+fn (Receiver) type_only() {}
+
+fn f() {
+	g(u8(1,))
+}
+
+struct S {
+	cb fn (int, ) = unsafe { nil }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (type_only_parameter_list
+      (type_parameter_declaration
+        (type_identifier)))
+    (identifier)
+    (parameter_list)
+    (block))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (call_expression
+        (identifier)
+        (argument_list
+          (type_cast_expression
+            (builtin_type)
+            (int_literal))))))
+  (struct_declaration
+    (type_identifier)
+    (struct_field_declaration_list
+      (struct_field_declaration
+        (field_identifier)
+        (function_type
+          (type_only_parameter_list
+            (type_parameter_declaration
+              (builtin_type))))
+        (unsafe_expression
+          (block
+            (identifier)))))))
+
+================================================================================
+Global declaration forms
+================================================================================
+
+pub __global (
+	a int
+)
+
+__global const C.symbol int
+
+__global volatile b int
+
+__global (calls int)
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (global_var_declaration
+    (global_var_type_initializer
+      (identifier)
+      (builtin_type)))
+  (global_var_declaration
+    (global_var_spec
+      (binded_identifier
+        (identifier))
+      (builtin_type)))
+  (global_var_declaration
+    (global_var_type_initializer
+      (identifier)
+      (builtin_type)))
+  (global_var_declaration
+    (global_var_type_initializer
+      (identifier)
+      (builtin_type))))
+
+================================================================================
+Volatile variable and field name
+================================================================================
+
+fn f() {
+	volatile x := u8(0)
+	k := K{
+		volatile: 1
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (mutable_expression
+            (identifier)))
+        (expression_list
+          (type_cast_expression
+            (builtin_type)
+            (int_literal))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (type_initializer
+            (type_placeholder)
+            (literal_value
+              (keyed_element
+                (field_identifier)
+                (int_literal)))))))))
+
+================================================================================
+Module section and module field
+================================================================================
+
+struct S {
+	module string
+module:
+	h int
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (type_identifier)
+    (struct_field_declaration_list
+      (struct_field_declaration
+        (field_identifier)
+        (builtin_type))
+      (struct_field_scope)
+      (struct_field_declaration
+        (field_identifier)
+        (builtin_type)))))
+
+================================================================================
+Parenthesized option element and attributed array
+================================================================================
+
+fn f() {
+	a := [](?int){}
+	b := [1, 2] @[freed]
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (type_initializer
+            (array_type
+              (option_type
+                (builtin_type)))
+            (literal_value))))
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (array
+            (int_literal)
+            (int_literal)
+            (attribute_declaration
+              (attribute_spec
+                (identifier)))))))))
+
+================================================================================
+Lambda with a block body
+================================================================================
+
+fn f() {
+	g(|shared| {
+		h(shared)
+	})
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (call_expression
+        (identifier)
+        (argument_list
+          (lambda_expression
+            (identifier)
+            (block
+              (call_expression
+                (identifier)
+                (argument_list
+                  (identifier))))))))))
+
+================================================================================
+Compile-time else on its own line
+================================================================================
+
+fn f() {
+	$if linux {
+	}
+	$else {
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (comptime_if_expression
+        (identifier)
+        (block)
+        (block)))))
+
+================================================================================
+Timeout branch before a receive
+================================================================================
+
+fn f() {
+	select {
+		i64(a * time.second) {}
+		code := <-ch {}
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (select_expression
+        (select_default_branch
+          (type_cast_expression
+            (builtin_type)
+            (binary_expression
+              (identifier)
+              (selector_expression
+                (identifier)
+                (identifier))))
+          (block))
+        (select_branch
+          (short_var_declaration
+            (expression_list
+              (identifier))
+            (expression_list
+              (unary_expression
+                (identifier))))
+          (block))))))
+
+================================================================================
+A slash-star-slash closes a block comment
+================================================================================
+
+fn f() {
+	g := ((a /* note /*/))
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (short_var_declaration
+        (expression_list
+          (identifier))
+        (expression_list
+          (parenthesized_expression
+            (parenthesized_expression
+              (identifier)
+              (comment))))))))

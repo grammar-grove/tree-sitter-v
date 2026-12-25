@@ -18,6 +18,11 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
   an embedded struct or a generic argument. It is read as an ordinary name wherever that is also valid: the literal in
   `x := _zbr_ty_Point{}` as a name and a block, as `if ready {` has to be, and the result of `type Fn = fn () _s` as a
   statement of its own. V itself requires a capital letter in hand-written code.
+- A `volatile` modifier on a struct field is not accepted. A field may itself be named `volatile`, and the grammar
+  treats line breaks in a struct body as white space, so the two cannot be told apart.
+- `lock`, `rlock` or `select` used as a variable name and indexed, `lock[0]`, is read as the start of a `lock` or
+  `select` expression, whose list of locked values may start with `[`.
+- The experimental function contracts (`requires` and `ensures` clauses) are not parsed; their syntax is not settled.
 
 ## Use
 

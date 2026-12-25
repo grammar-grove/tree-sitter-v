@@ -13,6 +13,7 @@ enum TokenType {
     ATTRIBUTE_BRACKET,
     CONTINUED_AND,
     CONTINUED_OR,
+    GENERIC_OPEN,
     ERROR_SENTINEL,
 };
 
@@ -89,6 +90,10 @@ static bool starts_statement(TSLexer *lexer) {
     case '.':
         advance(lexer);
         return lexer->lookahead == '.' || starts_enum_key(lexer);
+    case '$':
+        // `$else` on its own line continues the `$if` before it.
+        advance(lexer);
+        return !starts_with_continuation_word(lexer);
     case '&':
         advance(lexer);
         return lexer->lookahead != '&';
@@ -156,7 +161,13 @@ static bool scan_comment(TSLexer *lexer) {
             depth--;
         } else if (c == '/' && lexer->lookahead == '*') {
             advance(lexer);
-            depth++;
+            // `/*/` closes the comment it stands in rather than opening a nested one.
+            if (lexer->lookahead == '/') {
+                advance(lexer);
+                depth--;
+            } else {
+                depth++;
+            }
         }
     }
     return true;
@@ -244,6 +255,54 @@ static bool scan_attribute_bracket(TSLexer *lexer) {
     return false;
 }
 
+// Longest type argument list looked through.
+enum { GENERIC_LIMIT = 256 };
+
+// Whether the `<` here opens type arguments: a `>` closes it on the same line with only types between,
+// which `i<n` and `a<b && c>d` do not have.
+static bool scan_generic_open(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    if (lexer->lookahead == '<' || lexer->lookahead == '=' || lexer->lookahead == '-') {
+        return false;
+    }
+    unsigned angles = 1;
+    unsigned parens = 0;
+    int32_t previous = '<';
+    for (unsigned length = 0; length < GENERIC_LIMIT && !lexer->eof(lexer); length++) {
+        int32_t c = lexer->lookahead;
+        if (c == '>') {
+            if (previous == '<' || previous == ',') {
+                return false;
+            }
+            if (--angles == 0) {
+                return parens == 0;
+            }
+        } else if (c == '<') {
+            angles++;
+        } else if (c == '(') {
+            parens++;
+        } else if (c == ')') {
+            if (parens == 0) {
+                return false;
+            }
+            parens--;
+        } else if (c == '&') {
+            if (previous == '&') {
+                return false;
+            }
+        } else if (!is_word(c) && c != ' ' && c != '\t' && c != ',' && c != '.' && c != '[' && c != ']' && c != '?' &&
+                   c != '!') {
+            return false;
+        }
+        advance(lexer);
+        if (c != ' ' && c != '\t') {
+            previous = c;
+        }
+    }
+    return false;
+}
+
 bool tree_sitter_v_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
 
@@ -262,6 +321,11 @@ bool tree_sitter_v_external_scanner_scan(void *payload, TSLexer *lexer, const bo
         advance(lexer);
         lexer->result_symbol = UNBRACED_INTERPOLATION_OPENING;
         return is_name_start(lexer->lookahead);
+    }
+
+    if (valid_symbols[GENERIC_OPEN] && !valid_symbols[ERROR_SENTINEL] && lexer->lookahead == '<') {
+        lexer->result_symbol = GENERIC_OPEN;
+        return scan_generic_open(lexer);
     }
 
     // Where a separator precedes `[` it stays on the previous line, so that the next scan still sees the
