@@ -258,8 +258,8 @@ static bool scan_attribute_bracket(TSLexer *lexer) {
 // Longest type argument list looked through.
 enum { GENERIC_LIMIT = 256 };
 
-// Whether the `<` here opens type arguments: a `>` closes it on the same line with only types between,
-// which `i<n` and `a<b && c>d` do not have.
+// Whether the `<` here opens type arguments: a `>` closes it with only types between, which `i<n` and
+// `a<b && c>d` do not have. A line may break only after `<` or `,`.
 static bool scan_generic_open(TSLexer *lexer) {
     advance(lexer);
     lexer->mark_end(lexer);
@@ -269,6 +269,8 @@ static bool scan_generic_open(TSLexer *lexer) {
     unsigned angles = 1;
     unsigned parens = 0;
     int32_t previous = '<';
+    // The character before `previous`, which tells the `&&T` of a type from `b && c`.
+    int32_t earlier = '<';
     for (unsigned length = 0; length < GENERIC_LIMIT && !lexer->eof(lexer); length++) {
         int32_t c = lexer->lookahead;
         if (c == '>') {
@@ -288,7 +290,16 @@ static bool scan_generic_open(TSLexer *lexer) {
             }
             parens--;
         } else if (c == '&') {
-            if (previous == '&') {
+            if (previous == '&' && earlier != '<' && earlier != ',') {
+                return false;
+            }
+        } else if (c == '/') {
+            if (!scan_comment(lexer)) {
+                return false;
+            }
+            continue;
+        } else if (c == '\n' || c == '\r') {
+            if (previous != '<' && previous != ',') {
                 return false;
             }
         } else if (!is_word(c) && c != ' ' && c != '\t' && c != ',' && c != '.' && c != '[' && c != ']' && c != '?' &&
@@ -296,7 +307,8 @@ static bool scan_generic_open(TSLexer *lexer) {
             return false;
         }
         advance(lexer);
-        if (c != ' ' && c != '\t') {
+        if (!iswspace((wint_t)c)) {
+            earlier = previous;
             previous = c;
         }
     }
