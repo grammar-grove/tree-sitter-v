@@ -10,7 +10,7 @@
 (function_declaration
   name: (identifier) @function)
 (function_declaration
-  receiver: (parameter_list)
+  receiver: (_)
   name: (identifier) @method)
 
 (call_expression
@@ -65,6 +65,7 @@
  "lock"
  "match"
  "module"
+ "module:"
  "mut"
  "or"
  "pub"
@@ -78,6 +79,7 @@
  "type"
  ;"union"
  "unsafe"
+ "volatile"
 ] @keyword
 
 [
